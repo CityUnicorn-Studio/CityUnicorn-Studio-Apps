@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>CityUnicorn Calculator</title>
+<style>
+  :root{
+    --bg:#0d0e10;
+    --bg-grad1:rgba(245,166,35,.14);
+    --bg-grad2:rgba(0,217,165,.12);
+    --text:#f3f4f6;
+    --subtext:#9ca3af;
+    --header-em:#9aa7b8;
+    --icon-bg:#1c1e22;
+    --icon-border:#2e3238;
+    --icon-shadow:#050506;
+    --tray-bg:#131518;
+    --tray-border:#26292e;
+    --display-bg:linear-gradient(180deg,#16191d 0%,#101215 100%);
+    --display-border:#2b2f36;
+    --display-inset:inset 0 2px 8px rgba(0,0,0,.65);
+    --expr-color:#9ca3af;
+    --result-color:#ffffff;
+    --caption-color:#6b7280;
+
+    /* Keycap tokens - Night Mode (Black Mechanical Keycaps) */
+    --cap-num-bg:linear-gradient(180deg,#2b2e33 0%,#202226 100%);
+    --cap-num-top:#3d4148;
+    --cap-num-side:#141619;
+    --cap-num-lip:#090a0c;
+    --cap-num-text:#f3f4f6;
+
+    --cap-fn-bg:linear-gradient(180deg,#23262b 0%,#191b1f 100%);
+    --cap-fn-top:#343840;
+    --cap-fn-side:#111215;
+    --cap-fn-lip:#070809;
+    --cap-fn-text:#d1d5db;
+
+    --cap-op-bg:linear-gradient(180deg,#443114 0%,#33240e 100%);
+    --cap-op-top:#63471e;
+    --cap-op-side:#221708;
+    --cap-op-lip:#120c04;
+    --cap-op-text:#f5a623;
+
+    --cap-sci-bg:linear-gradient(180deg,#163329 0%,#10261e 100%);
+    --cap-sci-top:#224d3e;
+    --cap-sci-side:#0a1914;
+    --cap-sci-lip:#050d0a;
+    --cap-sci-text:#a7f3d0;
+
+    --cap-eq-bg:linear-gradient(180deg,#00e0aa 0%,#00b88b 100%);
+    --cap-eq-top:#5effd6;
+    --cap-eq-side:#008564;
+    --cap-eq-lip:#00523d;
+    --cap-eq-text:#061a14;
+  }
+
+  body.day-mode{
+    --bg:#d6d0c2;
+    --bg-grad1:rgba(255,252,242,.65);
+    --bg-grad2:rgba(184,176,158,.45);
+    --text:#1f211e;
+    --subtext:#57544c;
+    --header-em:#5f5b52;
+    --icon-bg:#ece7da;
+    --icon-border:#b9b2a2;
+    --icon-shadow:#9e9787;
+    --tray-bg:#c3bdb0;
+    --tray-border:#aba495;
+    --display-bg:linear-gradient(180deg,#cfd6c3 0%,#c3ccb5 100%);
+    --display-border:#9aa190;
+    --display-inset:inset 0 2px 7px rgba(45,52,38,.22);
+    --expr-color:#444b3d;
+    --result-color:#181c14;
+    --caption-color:#5b6352;
+
+    /* Keycap tokens - Day Mode (1986 IBM Cream & Putty Keycaps) */
+    --cap-num-bg:linear-gradient(180deg,#f7f3e8 0%,#eae4d4 100%);
+    --cap-num-top:#ffffff;
+    --cap-num-side:#c5beae;
+    --cap-num-lip:#9e9786;
+    --cap-num-text:#1f211e;
+
+    --cap-fn-bg:linear-gradient(180deg,#ded8c8 0%,#cfc8b6 100%);
+    --cap-fn-top:#f0ece0;
+    --cap-fn-side:#aca594;
+    --cap-fn-lip:#878070;
+    --cap-fn-text:#232521;
+
+    --cap-op-bg:linear-gradient(180deg,#e6c88a 0%,#d6b26b 100%);
+    --cap-op-top:#f7e2b2;
+    --cap-op-side:#ad8c49;
+    --cap-op-lip:#856931;
+    --cap-op-text:#291d05;
+
+    --cap-sci-bg:linear-gradient(180deg,#d2dbd0 0%,#c0cbc0 100%);
+    --cap-sci-top:#e7efe5;
+    --cap-sci-side:#9ba69a;
+    --cap-sci-lip:#788277;
+    --cap-sci-text:#17291e;
+
+    --cap-eq-bg:linear-gradient(180deg,#23c496 0%,#18a37b 100%);
+    --cap-eq-top:#63ebc2;
+    --cap-eq-side:#10785a;
+    --cap-eq-lip:#09523d;
+    --cap-eq-text:#ffffff;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    touch-action:manipulation;
+    background-image:radial-gradient(600px 300px at 10% 0%,var(--bg-grad1),transparent 60%),radial-gradient(600px 300px at 90% 0%,var(--bg-grad2),transparent 60%);
+    transition:background-color .22s ease,color .22s ease;
+  }
+
+  /* --- START MENU OVERLAY --- */
+  #startMenu{
+    position:fixed;inset:0;z-index:60;
+    display:flex;justify-content:center;align-items:center;
+    background:linear-gradient(180deg,#18682a 0%,#318f3a 50%,#87a858 100%);
+    color:#fff;overflow:hidden;
+    transition:opacity .28s ease,transform .28s ease;
+    user-select:none;-webkit-user-select:none;
+  }
+  #startMenu.hidden{
+    opacity:0;pointer-events:none;transform:scale(1.03);
+  }
+  #particle-container{
+    position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;
+  }
+  .droplet{
+    position:absolute;bottom:-30px;
+    background:rgba(255,255,255,.28);border-radius:50%;
+    box-shadow:inset 0 1px 2px rgba(255,255,255,.4),0 0 6px rgba(255,255,255,.15);
+    animation:riseAndSway linear forwards;
+  }
+  @keyframes riseAndSway{
+    0%{transform:translateY(0) translateX(0);opacity:0}
+    10%{opacity:.35}
+    90%{opacity:.35}
+    100%{transform:translateY(-108vh) translateX(var(--sway-distance));opacity:0}
+  }
+  .menu-container{
+    width:100%;max-width:420px;padding:0 28px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    z-index:10;
+  }
+  .menu-subtitle{
+    color:#e5cc28;font-size:14px;font-weight:800;letter-spacing:1.5px;
+    text-transform:uppercase;margin-bottom:6px;
+    text-shadow:0 1px 3px rgba(0,0,0,.3);
+  }
+  .menu-title{
+    font-size:32px;font-weight:800;color:#fff;margin-bottom:42px;
+    text-shadow:0 2px 6px rgba(0,0,0,.35);
+    display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.2;
+  }
+  .menu-title .emoji{font-size:32px}
+  .button-group{
+    width:100%;display:flex;flex-direction:column;gap:15px;margin-bottom:34px;
+  }
+  .menu-btn{
+    width:100%;padding:16px 20px;border:none;border-radius:50px;
+    font-size:18px;font-weight:700;color:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    transition:transform .1s ease,box-shadow .1s ease;
+    text-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  .btn-start{
+    background:linear-gradient(180deg,#4da941 0%,#328a2a 100%);
+    box-shadow:0 8px 20px rgba(18,64,18,.4);
+  }
+  .btn-settings{
+    background:linear-gradient(180deg,#ffa114 0%,#e07b00 100%);
+    box-shadow:0 8px 20px rgba(92,48,0,.4);
+  }
+  .btn-license{
+    background:linear-gradient(180deg,#1b85f3 0%,#0d63cf 100%);
+    box-shadow:0 8px 20px rgba(10,48,100,.4);
+  }
+  .menu-btn:active{transform:scale(.97);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+  .menu-version{
+    font-size:14px;font-weight:600;color:rgba(255,255,255,.78);
+    text-shadow:0 1px 2px rgba(0,0,0,.2);
+  }
+
+  /* --- MENU MODALS (SETTINGS & LICENSING) --- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.68);
+    backdrop-filter:blur(4px);
+    display:flex;justify-content:center;align-items:center;
+    z-index:100;opacity:0;pointer-events:none;
+    transition:opacity .25s ease;padding:20px;
+  }
+  .modal-overlay.active{opacity:1;pointer-events:auto}
+  .modal-card{
+    background:#1e2820;border:1px solid rgba(255,255,255,.15);
+    border-radius:20px;width:100%;max-width:380px;max-height:82vh;
+    display:flex;flex-direction:column;
+    box-shadow:0 12px 32px rgba(0,0,0,.6);
+    transform:translateY(20px);transition:transform .25s ease;overflow:hidden;
+  }
+  .modal-overlay.active .modal-card{transform:translateY(0)}
+  .modal-header{
+    padding:18px 20px;display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);
+  }
+  .modal-header h2{font-size:18px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+  .modal-close-icon{
+    background:none;border:none;color:rgba(255,255,255,.65);
+    font-size:20px;cursor:pointer;line-height:1;padding:4px;
+  }
+  .modal-body{
+    padding:20px;overflow-y:auto;font-size:14px;line-height:1.6;color:#d1d5db;
+    user-select:text;-webkit-user-select:text;
+  }
+  .modal-body::-webkit-scrollbar{width:6px}
+  .modal-body::-webkit-scrollbar-track{background:rgba(0,0,0,.2)}
+  .modal-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px}
+  .modal-body h3{color:#fff;font-size:15px;margin:16px 0 6px}
+  .modal-body h3:first-child{margin-top:0}
+  .modal-footer{
+    padding:16px 20px;border-top:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.03);
+  }
+  .btn-close-modal{
+    width:100%;padding:12px;background:#334135;
+    border:1px solid rgba(255,255,255,.15);border-radius:50px;
+    color:#fff;font-weight:700;font-size:15px;cursor:pointer;
+  }
+  .btn-close-modal:active{background:#273329}
+
+  /* Settings rows */
+  .setting-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .setting-row:last-child{border-bottom:none}
+  .setting-info b{display:block;color:#fff;font-size:15px}
+  .setting-info small{color:#a3b3a6;font-size:12px}
+  .setting-pill{
+    background:#334135;border:1px solid rgba(255,255,255,.18);color:#fff;
+    border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;
+    min-width:98px;text-align:center;
+  }
+  .setting-pill.on{background:#328a2a;border-color:#5ec454}
+  .setting-pill.danger{background:#5c2323;border-color:#b84a4a;color:#ffd6d6}
+
+  /* --- CALCULATOR APP STYLES --- */
+  .app{
+    height:100dvh;max-width:430px;margin:0 auto;
+    display:flex;flex-direction:column;gap:9px;
+    padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+    min-height:0;
+  }
+  header{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0}
+  .logo{display:flex;align-items:center;gap:8px;min-width:0}
+  .logo-dot{width:30px;height:30px;flex-shrink:0;border-radius:50%;background:conic-gradient(from 20deg,#f5a623,#ffe08a,#00d9a5,#4aa8ff,#f5a623);display:grid;place-items:center;box-shadow:0 0 18px rgba(245,166,35,.38)}
+  .logo-dot i{width:9px;height:9px;border-radius:50%;background:#9aa7b8;display:block}
+  .logo b{font-size:14px;letter-spacing:1.4px;white-space:nowrap}
+  .logo b span{color:#e08e0b}
+  .logo b em{color:var(--header-em);font-style:normal;font-weight:500;letter-spacing:2px}
+  .top-icons{display:flex;gap:5px;flex-shrink:0}
+  .icon-btn{
+    width:35px;height:35px;border-radius:8px;
+    background:var(--icon-bg);border:1px solid var(--icon-border);
+    box-shadow:0 2px 0 var(--icon-shadow);
+    color:var(--text);font-size:15px;cursor:pointer;
+    display:grid;place-items:center;
+    transition:transform .06s ease,box-shadow .06s ease;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--icon-shadow)}
+
+  .mode{
+    display:grid;grid-template-columns:1fr 1fr;
+    background:var(--tray-bg);border:1px solid var(--tray-border);
+    border-radius:10px;padding:4px;gap:4px;
+  }
+  .mode button{
+    border:0;background:transparent;color:var(--subtext);
+    padding:9px 0;border-radius:7px;font-weight:700;font-size:15px;cursor:pointer;transition:.15s;
+  }
+  .mode button.active{
+    background:#f5a623;color:#111;
+    box-shadow:0 3px 0 #b87609,0 4px 12px rgba(245,166,35,.32);
+  }
+
+  .display{
+    background:var(--display-bg);
+    border:2px solid var(--display-border);
+    box-shadow:var(--display-inset);
+    border-radius:14px;padding:11px 15px 9px;
+    cursor:pointer;user-select:none;position:relative;
+  }
+  .display-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mem-label{font-size:11px;letter-spacing:2px;color:var(--subtext);font-weight:700;display:flex;align-items:center;gap:7px}
+  .mem-dot{width:9px;height:9px;border-radius:50%;background:rgba(128,128,128,.35);display:inline-block}
+  .mem-dot.on{background:#00d9a5;box-shadow:0 0 10px #00d9a5}
+  .pills{display:flex;gap:6px}
+  .pills button{border-radius:7px;padding:5px 11px;font-size:11px;font-weight:800;letter-spacing:.8px;cursor:pointer}
+  #testBtn{background:#00d9a5;border:1px solid #00b386;color:#000;box-shadow:0 2px 0 #008261}
+  #degBtn{background:rgba(245,166,35,.18);border:1px solid rgba(217,138,14,.55);color:#d98207;box-shadow:0 2px 0 rgba(160,100,10,.35)}
+  body:not(.day-mode) #degBtn{color:#f5a623}
+  .pills button:active{transform:translateY(1px);box-shadow:none}
+  .expr{text-align:right;color:var(--expr-color);font-size:24px;min-height:30px;word-break:break-all;margin-top:6px;font-variant-numeric:tabular-nums}
+  .result{text-align:right;color:var(--result-color);font-size:clamp(44px,16vw,68px);font-weight:800;line-height:1;min-height:70px;word-break:break-all;font-variant-numeric:tabular-nums}
+  .result.error{font-size:25px;color:#e53935;display:flex;align-items:center;justify-content:flex-end;min-height:48px}
+  .caption{text-align:right;font-size:11px;color:var(--caption-color);margin-top:5px}
+
+  /* --- PC KEYBOARD TRAY & 3D SCULPTED KEYCAPS --- */
+  .kb-tray{
+    background:var(--tray-bg);
+    border:1px solid var(--tray-border);
+    border-radius:12px;
+    padding:6px 6px 9px;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.35);
+  }
+
+  .mem-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .mem-row button{
+    background:var(--cap-fn-bg);
+    border:1px solid var(--cap-fn-side);
+    border-top:1px solid var(--cap-fn-top);
+    color:var(--cap-fn-text);
+    border-radius:7px;
+    padding:8px 0;
+    font-weight:800;font-size:13px;letter-spacing:.5px;
+    cursor:pointer;
+    box-shadow:0 3px 0 var(--cap-fn-lip),0 4px 6px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.15);
+    transition:transform .05s ease,box-shadow .05s ease,filter .06s ease;
+  }
+  .mem-row button:active{
+    transform:translateY(3px);
+    box-shadow:0 0 0 var(--cap-fn-lip),inset 0 2px 4px rgba(0,0,0,.25);
+    filter:brightness(.96);
+  }
+
+  .sci-wrap{
+    display:grid;
+    grid-template-rows:0fr;
+    overflow:hidden;
+    margin:-9px 0;
+    opacity:0;
+    pointer-events:none;
+    transition:grid-template-rows .28s ease,margin .28s ease,opacity .2s ease;
+  }
+  .sci-wrap.open{
+    grid-template-rows:1fr;
+    margin:0;
+    opacity:1;
+    pointer-events:auto;
+  }
+  .sci-inner{
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-height:0;
+    background:transparent;
+    border-color:transparent;
+    box-shadow:none;
+    padding:0;
+  }
+  .sci-wrap.open .sci-inner{
+    background:var(--tray-bg);
+    border-color:var(--tray-border);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.35);
+    padding:6px 6px 9px;
+  }
+  .sci-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .sci-row button{
+    background:var(--cap-sci-bg);
+    border:1px solid var(--cap-sci-side);
+    border-top:1px solid var(--cap-sci-top);
+    color:var(--cap-sci-text);
+    border-radius:7px;
+    padding:10px 0;
+    font-weight:800;font-size:14px;
+    cursor:pointer;
+    box-shadow:0 3px 0 var(--cap-sci-lip),0 4px 6px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);
+    transition:transform .05s ease,box-shadow .05s ease,filter .06s ease;
+  }
+  .sci-row button:active{
+    transform:translateY(3px);
+    box-shadow:0 0 0 var(--cap-sci-lip),inset 0 2px 4px rgba(0,0,0,.25);
+  }
+
+  .keypad{
+    flex:1;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    grid-template-rows:repeat(5,1fr);
+    gap:7px;
+    min-height:0;
+    padding:6px 6px 10px;
+  }
+  .key{
+    background:var(--cap-num-bg);
+    border:1px solid var(--cap-num-side);
+    border-top:1px solid var(--cap-num-top);
+    border-radius:8px;
+    font-size:24px;
+    font-weight:700;
+    color:var(--cap-num-text);
+    cursor:pointer;
+    min-height:0;
+    box-shadow:0 4px 0 var(--cap-num-lip),0 5px 8px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.18);
+    transition:transform .05s ease,box-shadow .05s ease,filter .06s ease;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .key:active{
+    transform:translateY(4px);
+    box-shadow:0 0 0 var(--cap-num-lip),inset 0 2px 5px rgba(0,0,0,.28);
+    filter:brightness(.97);
+  }
+
+  /* Function keys (C, Backspace, %, +/-) */
+  .key.fn{
+    background:var(--cap-fn-bg);
+    border-color:var(--cap-fn-side);
+    border-top-color:var(--cap-fn-top);
+    color:var(--cap-fn-text);
+    box-shadow:0 4px 0 var(--cap-fn-lip),0 5px 8px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .key.fn:active{
+    transform:translateY(4px);
+    box-shadow:0 0 0 var(--cap-fn-lip),inset 0 2px 5px rgba(0,0,0,.28);
+  }
+
+  /* Operator keys */
+  .key.op{
+    background:var(--cap-op-bg);
+    border-color:var(--cap-op-side);
+    border-top-color:var(--cap-op-top);
+    color:var(--cap-op-text);
+    box-shadow:0 4px 0 var(--cap-op-lip),0 5px 8px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  .key.op:active{
+    transform:translateY(4px);
+    box-shadow:0 0 0 var(--cap-op-lip),inset 0 2px 5px rgba(0,0,0,.28);
+  }
+
+  /* Equals key */
+  .key.eq{
+    background:var(--cap-eq-bg);
+    border-color:var(--cap-eq-side);
+    border-top-color:var(--cap-eq-top);
+    color:var(--cap-eq-text);
+    font-weight:900;
+    box-shadow:0 4px 0 var(--cap-eq-lip),0 6px 12px rgba(0,217,165,.28),inset 0 1px 0 rgba(255,255,255,.32);
+  }
+  .key.eq:active{
+    transform:translateY(4px);
+    box-shadow:0 0 0 var(--cap-eq-lip),inset 0 2px 5px rgba(0,0,0,.28);
+  }
+
+  .key.active-op{outline:2px solid #f5a623;outline-offset:-2px}
+  body.scientific .key{font-size:21px}
+  body.scientific .sci-row button{padding:8px 0}
+
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#18181b;color:#fff;border:1px solid rgba(255,255,255,.15);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:120;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:40}
+  .sheet-back.open{display:flex}
+  .sheet{width:100%;max-width:430px;margin:0 auto;background:#151515;color:#fff;border-radius:24px 24px 0 0;border:1px solid rgba(255,255,255,.12);padding:16px;max-height:70dvh;display:flex;flex-direction:column}
+  .sheet h3{display:flex;justify-content:space-between;align-items:center}
+  .sheet h3 button{background:#262626;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:7px 12px;cursor:pointer}
+  #histList{overflow:auto;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .hist-item{background:#222;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;text-align:right;cursor:pointer}
+  .hist-item small{color:#999;display:block}
+  .hist-item b{font-size:20px}
+  .empty{color:#888;text-align:center;padding:20px}
+
+  @media (max-height:640px){
+    .app{gap:6px}
+    .result{font-size:48px;min-height:52px}
+    .expr{font-size:19px;min-height:24px}
+    .keypad{gap:5px;padding:5px 5px 8px}
+    .sci-row button{padding:7px 0}
+  }
+  @media (max-height:500px) and (orientation:landscape){
+    .result{font-size:38px;min-height:42px}
+    .display{padding:7px 12px}
+    .key{font-size:19px}
+  }
+</style>
+</head>
+<body>
+
+<!-- START MENU OVERLAY -->
+<div id="startMenu">
+  <div id="particle-container"></div>
+
+  <div class="menu-container">
+    <div class="menu-subtitle">CITYUNICORN STUDIO PRESENTS</div>
+    <h1 class="menu-title">CityUnicorn Calculator <span class="emoji">🧮</span></h1>
+
+    <div class="button-group">
+      <button class="menu-btn btn-start" id="startCalcBtn">
+        <span>🧮</span> Start Calculator
+      </button>
+
+      <button class="menu-btn btn-settings" id="openSettingsBtn">
+        <span>⚙️</span> Settings
+      </button>
+
+      <button class="menu-btn btn-license" id="openLicenseBtn">
+        <span>📄</span> Licensing Info
+      </button>
+    </div>
+
+    <div class="menu-version">v1.0 • Mobile Edition</div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>⚙️ Calculator Settings</h2>
+      <button class="modal-close-icon" data-close-modal="settingsModal">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="setting-row">
+        <div class="setting-info">
+          <b>Keyboard Theme</b>
+          <small>Black night or cream day keycaps</small>
+        </div>
+        <button class="setting-pill" id="setThemeBtn">Night 🌙</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <b>Mechanical Key Sound</b>
+          <small>Louder PC switch click &amp; thock</small>
+        </div>
+        <button class="setting-pill on" id="setSoundBtn">ON 🔊</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <b>Calculator Layout</b>
+          <small>Standard or Scientific keys</small>
+        </div>
+        <button class="setting-pill" id="setModeBtn">Standard</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <b>Trigonometry Angle</b>
+          <small>Degrees or Radians</small>
+        </div>
+        <button class="setting-pill" id="setAngleBtn">DEG</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <b>Self-Test Check</b>
+          <small>Verify math &amp; percentage engine</small>
+        </div>
+        <button class="setting-pill on" id="setTestBtn">Run Test</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <b>Saved History</b>
+          <small>Clear local calculation tape</small>
+        </div>
+        <button class="setting-pill danger" id="setClearHistBtn">Clear</button>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-close-modal" data-close-modal="settingsModal">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- LICENSING MODAL -->
+<div class="modal-overlay" id="licensingModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>📄 Licensing Information</h2>
+      <button class="modal-close-icon" data-close-modal="licensingModal">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <h3>1. MIT Open-Source License</h3>
+      <p>CityUnicorn Calculator is released free of charge under the MIT License. Permission is granted to use, copy, modify, and distribute this software for personal or educational purposes.</p>
+
+      <h3>2. Zero Ads &amp; Zero Tracking</h3>
+      <p>This app runs 100% offline with zero advertisements, zero analytics, and zero data collection. Calculation history stays strictly on your device in localStorage.</p>
+
+      <h3>3. No Warranty</h3>
+      <p>The software is provided "as is", without warranty of any kind, express or implied.</p>
+
+      <p style="margin-top: 16px; color: #889988; font-size: 12px;">© 2026 CityUnicorn Studio. All rights reserved.</p>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-close-modal" data-close-modal="licensingModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALCULATOR APP -->
+<div class="app">
+  <header>
+    <div class="logo"><div class="logo-dot"><i></i></div><b>CITY<span>UNICORN</span> <em>CALC</em></b></div>
+    <div class="top-icons">
+      <button class="icon-btn" id="menuBtn" aria-label="Main menu">🏠</button>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle day or night mode">🌙</button>
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">🔊</button>
+      <button class="icon-btn" id="histBtn" aria-label="History">🕘</button>
+    </div>
+  </header>
+  <div class="mode">
+    <button id="stdBtn" class="active">Standard</button>
+    <button id="sciBtn">Scientific</button>
+  </div>
+  <div class="display" id="display">
+    <div class="display-top">
+      <div class="mem-label"><span class="mem-dot" id="memDot"></span> MEMORY</div>
+      <div class="pills">
+        <button id="testBtn" type="button">TEST ✓</button>
+        <button id="degBtn" type="button">DEG • GLASS</button>
+      </div>
+    </div>
+    <div class="expr" id="expr">9+1</div>
+    <div class="result" id="result">10</div>
+    <div class="caption">Tap display to copy equation • 200 + 10% = 220</div>
+  </div>
+  <div class="kb-tray mem-row">
+    <button data-mem="MC">MC</button>
+    <button data-mem="MR">MR</button>
+    <button data-mem="M+">M+</button>
+    <button data-mem="M-">M-</button>
+  </div>
+  <div class="sci-wrap" id="sciWrap">
+    <div class="kb-tray sci-inner">
+      <div class="sci-row">
+        <button data-sci="sin(">sin</button><button data-sci="cos(">cos</button><button data-sci="tan(">tan</button><button data-sci="log(">log</button><button data-sci="ln(">ln</button>
+      </div>
+      <div class="sci-row">
+        <button data-sci="√(">√</button><button data-sci="²">x²</button><button data-sci="π">π</button><button data-sci="(">(</button><button data-sci=")">)</button>
+      </div>
+    </div>
+  </div>
+  <div class="kb-tray keypad" id="keypad">
+    <button class="key fn" data-act="clear">C</button>
+    <button class="key fn" data-act="back">⌫</button>
+    <button class="key fn" data-in="%">%</button>
+    <button class="key op" data-in="÷">÷</button>
+    <button class="key" data-in="7">7</button>
+    <button class="key" data-in="8">8</button>
+    <button class="key" data-in="9">9</button>
+    <button class="key op" data-in="×">×</button>
+    <button class="key" data-in="4">4</button>
+    <button class="key" data-in="5">5</button>
+    <button class="key" data-in="6">6</button>
+    <button class="key op" data-in="-">-</button>
+    <button class="key" data-in="1">1</button>
+    <button class="key" data-in="2">2</button>
+    <button class="key" data-in="3">3</button>
+    <button class="key op" data-in="+">+</button>
+    <button class="key fn" data-act="neg">+/-</button>
+    <button class="key" data-in="0">0</button>
+    <button class="key" data-in=".">.</button>
+    <button class="key eq" data-act="equals">=</button>
+  </div>
+</div>
+<div class="sheet-back" id="sheetBack">
+  <div class="sheet">
+    <h3><span>Calculation History</span><span><button id="clearHist">Clear</button> <button id="closeHist">Close</button></span></h3>
+    <div id="histList"></div>
+  </div>
+</div>
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+/* --- CALCULATOR STATE --- */
+let expr = "9+1";
+let result = "10";
+let justEvaluated = true;
+let isNewCalc = true;
+let memory = 0;
+let soundOn = true;
+let isDeg = true;
+let isSci = false;
+let isDay = false;
+let history = [];
+try { history = JSON.parse(localStorage.getItem("city_calc_history") || "[]"); } catch(e){ history = []; }
+try { isDay = localStorage.getItem("city_calc_theme") === "day"; } catch(e){ isDay = false; }
+
+const exprEl = document.getElementById("expr");
+const resultEl = document.getElementById("result");
+const memDot = document.getElementById("memDot");
+const toast = document.getElementById("toast");
+let audioCtx = null;
+let audioMaster = null;
+let noiseBuffer = null;
+let toastTimeout = null;
+
+function applyTheme(){
+  document.body.classList.toggle("day-mode", isDay);
+  const tBtn = document.getElementById("themeBtn");
+  if(tBtn) tBtn.textContent = isDay ? "☀️" : "🌙";
+  const setTBtn = document.getElementById("setThemeBtn");
+  if(setTBtn){
+    setTBtn.textContent = isDay ? "Day ☀️" : "Night 🌙";
+    setTBtn.classList.toggle("on", isDay);
+  }
+}
+applyTheme();
+
+function toggleTheme(){
+  isDay = !isDay;
+  try{ localStorage.setItem("city_calc_theme", isDay ? "day" : "night"); }catch(e){}
+  applyTheme();
+  playClick("fn");
+  showToast(isDay ? "Day Mode • Cream Keycaps" : "Night Mode • Black Keycaps");
+}
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(()=>toast.classList.remove("show"), 1400);
+}
+
+/* --- MECHANICAL PC KEYBOARD AUDIO ENGINE (LOUD & PUNCHY) --- */
+function getNoiseBuffer(ctx){
+  if(noiseBuffer) return noiseBuffer;
+  const len = Math.floor(ctx.sampleRate * 0.045);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i = 0; i < len; i++){
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.007));
+  }
+  noiseBuffer = buf;
+  return buf;
+}
+
+function getAudioOutput(ctx){
+  if(audioMaster) return audioMaster;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -10;
+  comp.knee.value = 12;
+  comp.ratio.value = 6;
+  comp.attack.value = 0.002;
+  comp.release.value = 0.05;
+
+  const boost = ctx.createGain();
+  boost.gain.value = 1.85;
+
+  comp.connect(boost);
+  boost.connect(ctx.destination);
+  audioMaster = comp;
+  return audioMaster;
+}
+
+function playClick(keyType = "num"){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    const out = getAudioOutput(audioCtx);
+    const now = audioCtx.currentTime;
+
+    // 1. Louder plastic keycap click transient (filtered noise burst)
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = getNoiseBuffer(audioCtx);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.value = 1.9;
+
+    const clickGain = audioCtx.createGain();
+    let clickFreq = 2650;
+    let clickVol = 0.52;
+    let thockStart = 225;
+    let thockEnd = 76;
+    let thockDur = 0.052;
+    let thockVol = 0.36;
+
+    if(keyType === "eq"){
+      // Spacebar-style deep mechanical thock
+      clickFreq = 1900;
+      clickVol = 0.62;
+      thockStart = 165;
+      thockEnd = 52;
+      thockDur = 0.085;
+      thockVol = 0.55;
+    } else if(keyType === "op"){
+      // Slightly deeper operator key
+      clickFreq = 2280;
+      clickVol = 0.56;
+      thockStart = 195;
+      thockEnd = 66;
+      thockDur = 0.062;
+      thockVol = 0.42;
+    } else if(keyType === "fn"){
+      // Snappy clear / backspace / utility key
+      clickFreq = 3150;
+      clickVol = 0.55;
+      thockStart = 255;
+      thockEnd = 90;
+      thockDur = 0.044;
+      thockVol = 0.34;
+    } else {
+      // Standard alphanumeric keycap with subtle pitch variation
+      const jitter = (Math.random() - 0.5) * 180;
+      clickFreq = 2700 + jitter;
+      thockStart = 225 + (Math.random() - 0.5) * 18;
+    }
+
+    filter.frequency.setValueAtTime(clickFreq, now);
+    clickGain.gain.setValueAtTime(clickVol, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.002, now + 0.028);
+    noise.connect(filter);
+    filter.connect(clickGain);
+    clickGain.connect(out);
+    noise.start(now);
+    noise.stop(now + 0.03);
+
+    // 2. Low keycap housing bottom-out thock
+    const osc = audioCtx.createOscillator();
+    const thockGain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(thockStart, now);
+    osc.frequency.exponentialRampToValueAtTime(thockEnd, now + thockDur);
+    thockGain.gain.setValueAtTime(thockVol, now);
+    thockGain.gain.exponentialRampToValueAtTime(0.002, now + thockDur);
+    osc.connect(thockGain);
+    thockGain.connect(out);
+    osc.start(now);
+    osc.stop(now + thockDur + 0.006);
+  }catch(e){}
+}
+
+/* --- START MENU & PARTICLES --- */
+const startMenu = document.getElementById("startMenu");
+const particleContainer = document.getElementById("particle-container");
+let dropletTimer = null;
+
+function createDroplet(){
+  if(startMenu.classList.contains("hidden")) return;
+  const drop = document.createElement("div");
+  drop.classList.add("droplet");
+  const size = Math.random() * 12 + 8;
+  const leftPos = Math.random() * 100;
+  const duration = Math.random() * 5 + 6;
+  const sway = (Math.random() - 0.5) * 60;
+  drop.style.width = `${size}px`;
+  drop.style.height = `${size}px`;
+  drop.style.left = `${leftPos}%`;
+  drop.style.animationDuration = `${duration}s`;
+  drop.style.setProperty("--sway-distance", `${sway}px`);
+  particleContainer.appendChild(drop);
+  setTimeout(()=> drop.remove(), duration * 1000);
+}
+
+function startParticles(){
+  if(dropletTimer) return;
+  for(let i = 0; i < 10; i++) setTimeout(createDroplet, Math.random() * 2500);
+  dropletTimer = setInterval(createDroplet, 650);
+}
+
+function stopParticles(){
+  clearInterval(dropletTimer);
+  dropletTimer = null;
+  particleContainer.innerHTML = "";
+}
+
+startParticles();
+
+document.getElementById("startCalcBtn").addEventListener("click", ()=>{
+  playClick("eq");
+  startMenu.classList.add("hidden");
+  stopParticles();
+});
+
+document.getElementById("menuBtn").addEventListener("click", ()=>{
+  playClick("fn");
+  syncSettingsUI();
+  startMenu.classList.remove("hidden");
+  startParticles();
+});
+
+/* --- MODALS (SETTINGS & LICENSING) --- */
+function openModal(id){
+  playClick("fn");
+  document.getElementById(id).classList.add("active");
+}
+function closeModal(id){
+  playClick("fn");
+  document.getElementById(id).classList.remove("active");
+}
+
+document.getElementById("openSettingsBtn").addEventListener("click", ()=>{
+  syncSettingsUI();
+  openModal("settingsModal");
+});
+document.getElementById("openLicenseBtn").addEventListener("click", ()=> openModal("licensingModal"));
+
+document.querySelectorAll("[data-close-modal]").forEach(btn=>{
+  btn.addEventListener("click", ()=> closeModal(btn.dataset.closeModal));
+});
+
+document.querySelectorAll(".modal-overlay").forEach(overlay=>{
+  overlay.addEventListener("click", (e)=>{
+    if(e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+function setMode(scientific){
+  isSci = scientific;
+  document.getElementById("sciBtn").classList.toggle("active", isSci);
+  document.getElementById("stdBtn").classList.toggle("active", !isSci);
+  document.getElementById("sciWrap").classList.toggle("open", isSci);
+  document.body.classList.toggle("scientific", isSci);
+  syncSettingsUI();
+}
+
+function syncSettingsUI(){
+  applyTheme();
+
+  const sBtn = document.getElementById("setSoundBtn");
+  sBtn.textContent = soundOn ? "ON 🔊" : "OFF 🔇";
+  sBtn.classList.toggle("on", soundOn);
+
+  const mBtn = document.getElementById("setModeBtn");
+  mBtn.textContent = isSci ? "Scientific" : "Standard";
+  mBtn.classList.toggle("on", isSci);
+
+  const aBtn = document.getElementById("setAngleBtn");
+  aBtn.textContent = isDeg ? "DEG" : "RAD";
+}
+
+document.getElementById("setThemeBtn").addEventListener("click", ()=>{
+  toggleTheme();
+});
+
+document.getElementById("setSoundBtn").addEventListener("click", ()=>{
+  soundOn = !soundOn;
+  document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  if(soundOn) playClick("fn");
+  syncSettingsUI();
+});
+
+document.getElementById("setModeBtn").addEventListener("click", ()=>{
+  setMode(!isSci);
+  playClick("fn");
+});
+
+document.getElementById("setAngleBtn").addEventListener("click", ()=>{
+  isDeg = !isDeg;
+  document.getElementById("degBtn").textContent = (isDeg ? "DEG" : "RAD") + " • GLASS";
+  playClick("fn");
+  livePreview();
+  syncSettingsUI();
+});
+
+document.getElementById("setTestBtn").addEventListener("click", ()=>{
+  runSelfTest();
+});
+
+document.getElementById("setClearHistBtn").addEventListener("click", ()=>{
+  playClick("fn");
+  history = [];
+  try{ localStorage.removeItem("city_calc_history"); }catch(e){}
+  showToast("History cleared");
+});
+
+/* --- CALCULATOR LOGIC --- */
+function saveHistory(){
+  try{ localStorage.setItem("city_calc_history", JSON.stringify(history)); }catch(e){}
+}
+
+function recordHistory(fullExpr, val){
+  if(!fullExpr || !val) return;
+  const last = history[0];
+  if(last && last.expr === fullExpr && last.result === val) return;
+  if(!isNewCalc && last && (fullExpr.startsWith(last.expr) || last.expr.startsWith(fullExpr))){
+    history[0] = {expr: fullExpr, result: val};
+  } else {
+    history.unshift({expr: fullExpr, result: val});
+    history = history.slice(0,50);
+    isNewCalc = false;
+  }
+  saveHistory();
+}
+
+function cleanNum(n){
+  if(!isFinite(n) || isNaN(n)) return "Error";
+  if(Math.abs(n) < 1e-12) return "0";
+  let v = parseFloat(n.toPrecision(12));
+  if(Math.abs(v - Math.round(v)) < 1e-12) return String(Math.round(v));
+  return v.toString();
+}
+
+function transformPercent(s){
+  let out = s, guard = 0;
+  while(out.includes("%") && guard < 10){
+    guard++;
+    let before = out;
+    out = out.replace(/(\d+(?:\.\d+)?)\s*([+\-])\s*(\d+(?:\.\d+)?)%/g, "$1$2($1*$3/100)");
+    out = out.replace(/(\d+(?:\.\d+)?)\s*([*\/])\s*(\d+(?:\.\d+)?)%/g, "$1$2($3/100)");
+    out = out.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+    if(out === before) break;
+  }
+  return out;
+}
+
+function evaluateExpression(input){
+  let s = input.trim();
+  if(!s) return {ok:false};
+  s = transformPercent(s);
+  s = s.replace(/÷/g,"/").replace(/×/g,"*").replace(/π/g,"PI").replace(/√/g,"sqrt");
+  s = s.replace(/(\d+(?:\.\d+)?|\))²/g, "($1)**2");
+  s = s.replace(/(\d|\))\(/g,"$1*(").replace(/\)(\d)/g,")*$1").replace(/(\d)PI/g,"$1*PI").replace(/PI(\d)/g,"PI*$1");
+  if(/[^0-9+\-*/().\sPIa-z**sqrtloglnsinco\tan]/.test(s)) return {ok:false};
+  try{
+    const sin = (x)=> isDeg ? Math.sin(x*Math.PI/180) : Math.sin(x);
+    const cos = (x)=> isDeg ? Math.cos(x*Math.PI/180) : Math.cos(x);
+    const tan = (x)=> isDeg ? Math.tan(x*Math.PI/180) : Math.tan(x);
+    const log = (x)=> Math.log10(x);
+    const ln = (x)=> Math.log(x);
+    const sqrt = (x)=> Math.sqrt(x);
+    const PI = Math.PI;
+    const fn = new Function("sin","cos","tan","log","ln","sqrt","PI","return ("+s+")");
+    const val = fn(sin,cos,tan,log,ln,sqrt,PI);
+    if(typeof val !== "number") return {ok:false};
+    if(isNaN(val)) return {ok:false, nan:true};
+    if(!isFinite(val)) return {ok:false, div0:true};
+    return {ok:true, value: cleanNum(val)};
+  }catch(e){ return {ok:false}; }
+}
+
+function updateDisplay(){
+  exprEl.textContent = expr || "";
+  if(result === "Can't divide by 0" || result === "Undefined" || result === "Error"){
+    resultEl.textContent = result;
+    resultEl.classList.add("error");
+  } else {
+    resultEl.textContent = result;
+    resultEl.classList.remove("error");
+  }
+  memDot.classList.toggle("on", memory !== 0);
+}
+
+function livePreview(){
+  if(!expr) { result = "0"; updateDisplay(); return; }
+  const last = expr.slice(-1);
+  if("0123456789)%π²".includes(last)){
+    const r = evaluateExpression(expr);
+    if(r.ok){
+      result = r.value;
+      if(/[+\-×÷%()²√π]|sin|cos|tan|log|ln/.test(expr)){
+        recordHistory(expr, r.value);
+      }
+    }
+    else if(r.div0) result = "Can't divide by 0";
+    else if(r.nan) result = "Undefined";
+  }
+  updateDisplay();
+}
+
+function inputChar(ch){
+  const ops = ["+","-","×","÷"];
+  if(ops.includes(ch)) playClick("op");
+  else if(ch === "%") playClick("fn");
+  else playClick("num");
+
+  if(justEvaluated){
+    if(/[0-9.(π√]/.test(ch) || ["sin(","cos(","tan(","log(","ln("].includes(ch)){
+      expr = ""; result = "0"; isNewCalc = true;
+    } else if(["+","-","×","÷","%","²"].includes(ch)){
+      expr = (result === "Can't divide by 0" || result === "Undefined" || result === "Error") ? "" : result;
+      isNewCalc = true;
+    }
+    justEvaluated = false;
+  }
+  const last = expr.slice(-1);
+  if(ops.includes(ch) && ops.includes(last)){ expr = expr.slice(0,-1) + ch; livePreview(); return; }
+  if(ch === "."){
+    const parts = expr.split(/[+\-×÷(]/);
+    if(parts[parts.length-1].includes(".")) return;
+    if(!expr || ops.includes(last) || last === "(") expr += "0";
+  }
+  if(ch === "%" && last === "%") return;
+  expr += ch;
+  document.querySelectorAll(".key.op").forEach(b=>b.classList.remove("active-op"));
+  if(ops.includes(ch)) document.querySelector(`[data-in="${ch}"]`)?.classList.add("active-op");
+  livePreview();
+}
+
+function doClear(){
+  playClick("fn");
+  expr = "";
+  result = "0";
+  justEvaluated = false;
+  isNewCalc = true;
+  document.querySelectorAll(".key.op").forEach(b=>b.classList.remove("active-op"));
+  updateDisplay();
+}
+
+function doBack(){
+  playClick("fn");
+  if(justEvaluated){ justEvaluated = false; }
+  expr = expr.slice(0,-1);
+  if(!expr){ result = "0"; isNewCalc = true; }
+  livePreview();
+}
+
+function doNeg(){
+  playClick("fn");
+  const m = expr.match(/(\d+(?:\.\d+)?)\s*$/);
+  if(!m) return;
+  const start = m.index;
+  const before = expr.slice(0,start);
+  if(before.endsWith("-") && (before.length===1 || /[+\-×÷(]/.test(before.slice(-2,-1)))) expr = before.slice(0,-1) + m[0];
+  else if(before.endsWith("+")) expr = before.slice(0,-1) + "-" + m[0];
+  else expr = before + "-" + m[0];
+  expr = expr.replace(/([+\-×÷(])--/g,"$1");
+  livePreview();
+}
+
+function doEquals(){
+  playClick("eq");
+  if(!expr) return;
+  const r = evaluateExpression(expr);
+  if(!r.ok){
+    if(r.div0){ result = "Can't divide by 0"; updateDisplay(); return; }
+    if(r.nan){ result = "Undefined"; updateDisplay(); return; }
+    result = "Error"; updateDisplay(); return;
+  }
+  const fullExpr = expr;
+  result = r.value;
+  recordHistory(fullExpr, r.value);
+  justEvaluated = true;
+  isNewCalc = true;
+  updateDisplay();
+}
+
+function doMemory(act){
+  playClick("fn");
+  const cur = parseFloat(result) || 0;
+  if(act==="MC") memory = 0;
+  if(act==="MR"){ expr = String(memory); result = String(memory); justEvaluated = false; isNewCalc = true; }
+  if(act==="M+") memory += cur;
+  if(act==="M-") memory -= cur;
+  updateDisplay();
+  if(act!=="MR") showToast(act + " • Memory: " + cleanNum(memory));
+}
+
+function runSelfTest(){
+  playClick("fn");
+  const cosCase = isDeg ? ["cos(90)", "0"] : ["cos(0)", "1"];
+  const tests = [["9+1","10"],["200+10%","220"],["200-10%","180"],["50%","0.5"],["5²","25"],["2+3*4","14"],cosCase,["0/0","Undefined"]];
+  let pass = true;
+  for(const [ex, exp] of tests){
+    const r = evaluateExpression(ex);
+    if(exp === "Undefined"){ if(!r.nan) pass = false; continue; }
+    if(!r.ok || r.value !== exp) pass = false;
+  }
+  showToast(pass ? "All tests passed ✓" : "Test failed - check logic");
+}
+
+document.querySelectorAll("[data-in]").forEach(b=> b.addEventListener("click", ()=> inputChar(b.dataset.in)));
+document.querySelectorAll("[data-sci]").forEach(b=> b.addEventListener("click", ()=> inputChar(b.dataset.sci)));
+document.querySelectorAll("[data-mem]").forEach(b=> b.addEventListener("click", ()=> doMemory(b.dataset.mem)));
+document.querySelectorAll("[data-act]").forEach(b=> b.addEventListener("click", ()=>{
+  const a = b.dataset.act;
+  if(a==="clear") doClear();
+  if(a==="back") doBack();
+  if(a==="neg") doNeg();
+  if(a==="equals") doEquals();
+}));
+
+document.getElementById("stdBtn").addEventListener("click", ()=>{ setMode(false); playClick("fn"); });
+document.getElementById("sciBtn").addEventListener("click", ()=>{ setMode(true); playClick("fn"); });
+
+document.getElementById("themeBtn").addEventListener("click", (e)=>{
+  e.stopPropagation();
+  toggleTheme();
+});
+
+document.getElementById("soundBtn").addEventListener("click", (e)=>{
+  e.stopPropagation(); soundOn = !soundOn;
+  document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  if(soundOn) playClick("fn");
+});
+
+document.getElementById("degBtn").addEventListener("click", (e)=>{
+  e.stopPropagation(); isDeg = !isDeg;
+  document.getElementById("degBtn").textContent = (isDeg ? "DEG" : "RAD") + " • GLASS";
+  playClick("fn"); livePreview();
+});
+
+document.getElementById("testBtn").addEventListener("click", (e)=>{
+  e.stopPropagation();
+  runSelfTest();
+});
+
+document.getElementById("display").addEventListener("click", async ()=>{
+  if(result === "Can't divide by 0" || result === "Error" || result === "Undefined"){ showToast("Can't copy error"); return; }
+  let text = result;
+  if(expr && expr !== result && /[+\-×÷%()²π]/.test(expr)) text = expr + " = " + result;
+  try{ await navigator.clipboard.writeText(text); showToast("Copied: " + text); }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    showToast("Copied: " + text);
+  }
+});
+
+function renderHistory(){
+  const list = document.getElementById("histList");
+  list.innerHTML = "";
+  if(!history.length){ list.innerHTML = '<div class="empty">No history yet</div>'; return; }
+  history.forEach((h)=>{
+    const d = document.createElement("div"); d.className = "hist-item";
+    d.innerHTML = `<small>${h.expr}</small><b>= ${h.result}</b>`;
+    d.addEventListener("click", ()=>{
+      expr = h.result; result = h.result; justEvaluated = true; isNewCalc = true;
+      document.getElementById("sheetBack").classList.remove("open");
+      updateDisplay(); playClick("fn");
+    });
+    list.appendChild(d);
+  });
+}
+
+document.getElementById("histBtn").addEventListener("click", ()=>{ renderHistory(); document.getElementById("sheetBack").classList.add("open"); playClick("fn"); });
+document.getElementById("closeHist").addEventListener("click", ()=> document.getElementById("sheetBack").classList.remove("open"));
+document.getElementById("sheetBack").addEventListener("click", (e)=>{ if(e.target.id==="sheetBack") e.target.classList.remove("open"); });
+document.getElementById("clearHist").addEventListener("click", ()=>{ history=[]; try{localStorage.removeItem("city_calc_history");}catch(e){} renderHistory(); });
+
+document.addEventListener("keydown", (e)=>{
+  if(!startMenu.classList.contains("hidden")) return;
+  if(e.key >= "0" && e.key <= "9") inputChar(e.key);
+  else if(e.key === ".") inputChar(".");
+  else if(e.key === "+") inputChar("+");
+  else if(e.key === "-") inputChar("-");
+  else if(e.key === "*") inputChar("×");
+  else if(e.key === "/"){ e.preventDefault(); inputChar("÷"); }
+  else if(e.key === "%") inputChar("%");
+  else if(e.key === "(" || e.key === ")") inputChar(e.key);
+  else if(e.key === "Enter" || e.key === "="){ e.preventDefault(); doEquals(); }
+  else if(e.key === "Backspace") doBack();
+  else if(e.key === "Escape") doClear();
+});
+
+updateDisplay();
+</script>
+</body>
+</html>
