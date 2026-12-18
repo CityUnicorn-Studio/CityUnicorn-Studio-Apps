@@ -161,7 +161,7 @@
   }
   .menu-title .emoji{font-size:32px}
   .button-group{
-    width:100%;display:flex;flex-direction:column;gap:15px;margin-bottom:34px;
+    width:100%;display:flex;flex-direction:column;gap:15px;margin-bottom:30px;
   }
   .menu-btn{
     width:100%;padding:16px 20px;border:none;border-radius:50px;
@@ -184,9 +184,18 @@
   }
   .menu-btn:active{transform:scale(.97);box-shadow:0 4px 10px rgba(0,0,0,.3)}
   .menu-version{
-    font-size:14px;font-weight:600;color:rgba(255,255,255,.78);
+    font-size:14px;font-weight:600;color:rgba(255,255,255,.82);
     text-shadow:0 1px 2px rgba(0,0,0,.2);
   }
+  .menu-legal-links{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    margin-top:8px;font-size:12px;font-weight:600;
+  }
+  .menu-legal-links a{
+    color:rgba(255,255,255,.92);text-decoration:underline;
+    text-underline-offset:2px;
+  }
+  .menu-legal-links span{color:rgba(255,255,255,.55)}
 
   /* --- MENU MODALS (SETTINGS & LICENSING) --- */
   .modal-overlay{
@@ -223,6 +232,22 @@
   .modal-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px}
   .modal-body h3{color:#fff;font-size:15px;margin:16px 0 6px}
   .modal-body h3:first-child{margin-top:0}
+  .license-links{
+    display:flex;flex-direction:column;gap:8px;margin:10px 0 14px;
+  }
+  .license-links a{
+    display:block;padding:10px 12px;border-radius:10px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    color:#7ee787;font-weight:700;font-size:13px;text-decoration:none;
+    text-align:center;
+  }
+  .license-links a:active{background:rgba(255,255,255,.12)}
+  .license-pre{
+    background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);
+    border-radius:10px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11px;line-height:1.45;color:#cbd5e1;
+    white-space:pre-wrap;word-break:break-word;
+  }
   .modal-footer{
     padding:16px 20px;border-top:1px solid rgba(255,255,255,.1);
     background:rgba(255,255,255,.03);
@@ -514,6 +539,11 @@
     </div>
 
     <div class="menu-version">v1.0 • Mobile Edition</div>
+    <div class="menu-legal-links">
+      <a href="https://github.com/CityUnicorn-Studio/CityUnicorn-Studio-Apps/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      <span>•</span>
+      <a href="https://github.com/CityUnicorn-Studio/CityUnicorn-Studio-Apps/blob/main/Privacy%20Policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    </div>
   </div>
 </div>
 
@@ -590,16 +620,37 @@
     </div>
 
     <div class="modal-body">
-      <h3>1. MIT Open-Source License</h3>
-      <p>CityUnicorn Calculator is released free of charge under the MIT License. Permission is granted to use, copy, modify, and distribute this software for personal or educational purposes.</p>
+      <h3>1. Official Links</h3>
+      <div class="license-links">
+        <a href="https://github.com/CityUnicorn-Studio/CityUnicorn-Studio-Apps/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">View MIT License on GitHub ↗</a>
+        <a href="https://github.com/CityUnicorn-Studio/CityUnicorn-Studio-Apps/blob/main/Privacy%20Policy" target="_blank" rel="noopener noreferrer">View Privacy Policy on GitHub ↗</a>
+      </div>
 
       <h3>2. Zero Ads &amp; Zero Tracking</h3>
       <p>This app runs 100% offline with zero advertisements, zero analytics, and zero data collection. Calculation history stays strictly on your device in localStorage.</p>
 
-      <h3>3. No Warranty</h3>
-      <p>The software is provided "as is", without warranty of any kind, express or implied.</p>
+      <h3>3. MIT Open-Source License</h3>
+      <pre class="license-pre">MIT License
 
-      <p style="margin-top: 16px; color: #889988; font-size: 12px;">© 2026 CityUnicorn Studio. All rights reserved.</p>
+Copyright (c) 2026 CityUnicorn-Studio
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
     </div>
 
     <div class="modal-footer">
@@ -788,7 +839,6 @@ function playClick(keyType = "num"){
     let thockVol = 0.36;
 
     if(keyType === "eq"){
-      // Spacebar-style deep mechanical thock
       clickFreq = 1900;
       clickVol = 0.62;
       thockStart = 165;
@@ -796,7 +846,6 @@ function playClick(keyType = "num"){
       thockDur = 0.085;
       thockVol = 0.55;
     } else if(keyType === "op"){
-      // Slightly deeper operator key
       clickFreq = 2280;
       clickVol = 0.56;
       thockStart = 195;
@@ -804,7 +853,6 @@ function playClick(keyType = "num"){
       thockDur = 0.062;
       thockVol = 0.42;
     } else if(keyType === "fn"){
-      // Snappy clear / backspace / utility key
       clickFreq = 3150;
       clickVol = 0.55;
       thockStart = 255;
@@ -812,7 +860,6 @@ function playClick(keyType = "num"){
       thockDur = 0.044;
       thockVol = 0.34;
     } else {
-      // Standard alphanumeric keycap with subtle pitch variation
       const jitter = (Math.random() - 0.5) * 180;
       clickFreq = 2700 + jitter;
       thockStart = 225 + (Math.random() - 0.5) * 18;
