@@ -1,0 +1,33 @@
+# Privacy Policy
+
+**Last Updated:** December 2026  
+**Developer:** CityUnicorn Studio
+
+CityUnicorn Studio builds free, ad-free, offline-capable web apps and mobile utilities. Your privacy is simple: **we do not collect, store, track, or share any of your personal data.**
+
+---
+
+## 1. Data Collection
+Our apps (including **CityUnicorn Calculator**) do **not** collect:
+* Personal information (name, email, phone number, location)
+* Usage analytics or telemetry
+* Advertising IDs or tracking cookies
+
+## 2. Local Storage
+Some apps save your preferences or history locally on your own device so the app works smoothly offline—for example, **CityUnicorn Calculator** stores your calculation history (`city_calc_history`) and settings in your browser or app's local storage.
+* This data **never leaves your device**.
+* You can clear it anytime by clearing the history inside the app or clearing your browser/app data.
+
+## 3. Third-Party Services & Ads
+* No ads.
+* No third-party trackers or SDKs.
+* No external servers receiving your calculations or inputs.
+
+## 4. Children's Privacy
+Because our apps do not collect any personal information from anyone, they are safe for users of all ages.
+
+## 5. Changes to This Policy
+If a future CityUnicorn Studio app adds online features or changes how data is handled, we will update this document and the "Last Updated" date above.
+
+## 6. Contact
+If you have any questions about this policy, you can reach out through our GitHub repository: **CityUnicorn-Studio/CityUnicorn-Studio-Apps**.
